@@ -42,5 +42,5 @@ Designed specifically for the **Waveshare ESP32-S3-ePaper-1.54** (`200x200` B&W 
 3. Flash `ereader.ino.merged.bin` to address `0x0` using **ESP Web Tool** (`espressif.github.io/esptool-js`) or `esptool.py`.
 
 ## Credits
-- Original Sketch by **Hamdan Muhammed**
+- Sketch by **Hamdan Muhammed**
 - Powered by [GxEPD2](https://github.com)
