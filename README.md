@@ -3,7 +3,7 @@
 A lightweight, battery-powered `.txt` e-book reader built for the **Waveshare ESP32-S3-ePaper-1.54** (V1 & V2) development board.
 > [!WARNING]
 > **Hardware Status: Untested**  
-> This firmware was written ahead of hardware delivery and has not yet been tested on a physical Waveshare 1.54" board. If you own this hardware and try it out, please open an issue or PR with your feedback!
+> This firmware was written ahead of hardware delivery and has not yet been tested on a physical Waveshare 1.54" board. If you own this hardware and try it out, please open an issue or PR with your feedback! Will update when it arrives though any testing is appreciated.Thanks!
 > 
 ## Features
 - **SD Card Library:** Automatically scans the root of a FAT32 microSD card for `.txt` books.
