@@ -246,6 +246,25 @@ void openBook(const String& path) {
   state = READ;
   drawPage(pages[curPage]);
 }
+void powerOff() {
+  if (book) book.close();
+  display.setFullWindow();
+  display.firstPage();
+  do {
+    display.fillScreen(GxEPD_WHITE);
+    display.setTextColor(GxEPD_BLACK);
+    display.setTextSize(2);
+    display.setCursor(32, 85);
+    display.print("POWERED OFF");
+    display.setTextSize(1);
+    display.setCursor(34, 115);
+    display.print("Hold PWR to turn on");
+  } while (display.nextPage());
+  display.hibernate();
+  digitalWrite(EPD_PWR, HIGH);  // Cut e-Paper power
+  digitalWrite(BAT_LATCH, LOW); // Cut battery power
+  while (1) delay(100);
+}
 
 void setup() {
   pinMode(BAT_LATCH, OUTPUT);
