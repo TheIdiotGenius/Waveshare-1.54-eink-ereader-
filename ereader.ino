@@ -333,9 +333,41 @@ void loop() {
   }
 
   if (digitalRead(BTN_PREV) == LOW) {
-    delay(40);
-    if (digitalRead(BTN_PREV) == LOW) {
-      while (digitalRead(BTN_PREV) == LOW) delay(10);
+  delay(40);
+  if (digitalRead(BTN_PREV) == LOW) {
+    unsigned long t = millis();
+    bool hold = false;
+    while (digitalRead(BTN_PREV) == LOW) {
+      if (millis() - t >= 1500) {
+        hold = true;
+        break;
+      }
+      delay(10);
+    }
+    if (hold) {
+      powerOff();
+    } else if (state == MENU) {
+      if (menuIdx < (int)books.size()) openBook(books[menuIdx]);
+      else if (menuIdx == (int)books.size()) {
+        fontSize = (fontSize == 1) ? 2 : 1;
+        prefs.putInt("fsize", fontSize);
+        drawMenu();
+      } else {
+        state = CREDITS;
+        drawCredits();
+      }
+    } else if (state == CREDITS) {
+      state = MENU;
+      drawMenu();
+    } else if (state == READ && curPage > 0) {
+      curPage--;
+      prefs.putUInt(keyFor(curBook).c_str(), pages[curPage]);
+      drawPage(pages[curPage]);
+    }
+    while (digitalRead(BTN_PREV) == LOW) delay(10);
+  }
+  }
+  
 
       if (state == MENU) {
         if (menuIdx < (int)books.size()) openBook(books[menuIdx]);
