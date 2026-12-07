@@ -76,7 +76,7 @@ void drawMenu() {
     display.setTextColor(GxEPD_BLACK);
     display.setTextSize(1);
     display.setCursor(4, 5);
-    display.print("E-READER | Hamdan Muhammed");
+    display.print(" INK-E| Hamdan Muhammed");
     display.drawFastHLine(0, 16, 200, GxEPD_BLACK);
 
     if (books.empty()) {
