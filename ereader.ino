@@ -4,27 +4,29 @@
 #include <GxEPD2_BW.h>
 #include <vector>
 
-#define EPD_CS 11
-#define EPD_DC 10
-#define EPD_RST 9
-#define EPD_BUSY 8
-#define EPD_SCK 12
-#define EPD_MOSI 13
-#define EPD_PWR 6
+#define EPD_CS    11
+#define EPD_DC    10
+#define EPD_RST   9
+#define EPD_BUSY  8
+#define EPD_SCK   12
+#define EPD_MOSI  13
+#define EPD_PWR   6
 
-#define SD_CLK 39
-#define SD_D0 40
-#define SD_CMD 41
+#define SD_CLK    39
+#define SD_D0     40
+#define SD_CMD    41
 
-#define BTN_NEXT 0
-#define BTN_PREV 18
+#define BTN_NEXT  0
+#define BTN_PREV  18
+
 #define BAT_LATCH 17
-#define BAT_ADC 4
+#define BAT_ADC   4
 
 GxEPD2_BW<GxEPD2_154_D67, GxEPD2_154_D67::HEIGHT> display(
   GxEPD2_154_D67(EPD_CS, EPD_DC, EPD_RST, EPD_BUSY));
 
 Preferences prefs;
+
 enum State { MENU, READ, CREDITS } state = MENU;
 std::vector<String> books;
 std::vector<uint32_t> pages;
@@ -78,12 +80,10 @@ void drawMenu() {
     display.setCursor(4, 5);
     display.print(" INK-E| Hamdan Muhammed");
     display.drawFastHLine(0, 16, 200, GxEPD_BLACK);
-
     if (books.empty()) {
       display.setCursor(6, 30);
       display.print("No .txt files on SD.");
     }
-
     for (int i = 0; i < 10 && start + i < total; i++) {
       int idx = start + i, y = 22 + i * 15;
       if (idx == menuIdx) {
@@ -95,7 +95,6 @@ void drawMenu() {
       display.setCursor(6, y);
       if (idx < (int)books.size()) {
         String lbl = books[idx].substring(1);
-        // Fix #2: Cap at 29 chars so text stays cleanly inside the 196px highlight bar
         display.print(lbl.length() > 29 ? lbl.substring(0, 26) + "..." : lbl);
       } else if (idx == (int)books.size()) {
         display.print(fontSize == 1 ? "[ Font Size: Small ]" : "[ Font Size: Large ]");
@@ -103,7 +102,6 @@ void drawMenu() {
         display.print("[ Credits & Info ]");
       }
     }
-
     display.setTextColor(GxEPD_BLACK);
     display.drawFastHLine(0, 176, 200, GxEPD_BLACK);
     display.setCursor(4, 184);
@@ -147,7 +145,6 @@ uint32_t layoutPage(uint32_t off, bool draw) {
   book.seek(off);
   int lines = 0, x = 4;
   int cw = 6 * fontSize, lh = 10 * fontSize;
-  // Fix #3: Use 176px vertical text area so fontSize 2 (8 lines = 160px) never touches footer at y=188
   int maxLines = 176 / lh, maxChars = 190 / cw;
   uint32_t endOff = off;
 
@@ -162,7 +159,6 @@ uint32_t layoutPage(uint32_t off, bool draw) {
     uint32_t wStart = book.position();
     String w = "";
     char term = 0;
-
     while (book.available()) {
       char c = book.read();
       if (c == '\r') continue;
@@ -246,6 +242,7 @@ void openBook(const String& path) {
   state = READ;
   drawPage(pages[curPage]);
 }
+
 void powerOff() {
   if (book) book.close();
   display.setFullWindow();
@@ -272,6 +269,7 @@ void setup() {
   pinMode(EPD_PWR, OUTPUT);
   digitalWrite(EPD_PWR, LOW);
   delay(20);
+
   pinMode(BTN_NEXT, INPUT_PULLUP);
   pinMode(BTN_PREV, INPUT_PULLUP);
   analogReadResolution(12);
@@ -310,7 +308,6 @@ void loop() {
         }
         delay(10);
       }
-
       if (state == MENU) {
         menuIdx = (menuIdx + (hold ? 5 : 1)) % (books.size() + 2);
         drawMenu();
@@ -333,43 +330,20 @@ void loop() {
   }
 
   if (digitalRead(BTN_PREV) == LOW) {
-  delay(40);
-  if (digitalRead(BTN_PREV) == LOW) {
-    unsigned long t = millis();
-    bool hold = false;
-    while (digitalRead(BTN_PREV) == LOW) {
-      if (millis() - t >= 1500) {
-        hold = true;
-        break;
+    delay(40);
+    if (digitalRead(BTN_PREV) == LOW) {
+      unsigned long t = millis();
+      bool hold = false;
+      while (digitalRead(BTN_PREV) == LOW) {
+        if (millis() - t >= 1500) {
+          hold = true;
+          break;
+        }
+        delay(10);
       }
-      delay(10);
-    }
-    if (hold) {
-      powerOff();
-    } else if (state == MENU) {
-      if (menuIdx < (int)books.size()) openBook(books[menuIdx]);
-      else if (menuIdx == (int)books.size()) {
-        fontSize = (fontSize == 1) ? 2 : 1;
-        prefs.putInt("fsize", fontSize);
-        drawMenu();
-      } else {
-        state = CREDITS;
-        drawCredits();
-      }
-    } else if (state == CREDITS) {
-      state = MENU;
-      drawMenu();
-    } else if (state == READ && curPage > 0) {
-      curPage--;
-      prefs.putUInt(keyFor(curBook).c_str(), pages[curPage]);
-      drawPage(pages[curPage]);
-    }
-    while (digitalRead(BTN_PREV) == LOW) delay(10);
-  }
-  }
-  
-
-      if (state == MENU) {
+      if (hold) {
+        powerOff();
+      } else if (state == MENU) {
         if (menuIdx < (int)books.size()) openBook(books[menuIdx]);
         else if (menuIdx == (int)books.size()) {
           fontSize = (fontSize == 1) ? 2 : 1;
@@ -384,11 +358,13 @@ void loop() {
         drawMenu();
       } else if (state == READ && curPage > 0) {
         curPage--;
-        // Fix #1: Use putUInt to match getUInt and forward-page putUInt
         prefs.putUInt(keyFor(curBook).c_str(), pages[curPage]);
         drawPage(pages[curPage]);
       }
+      while (digitalRead(BTN_PREV) == LOW) delay(10);
     }
   }
+
   delay(20);
 }
+
